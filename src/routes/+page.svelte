@@ -42,6 +42,14 @@
 		setTimeout(() => toast.warning('Warning: Check your settings'), 400);
 		setTimeout(() => toast.error('Error: Something went wrong'), 600);
 	}
+
+	function showPersistent() {
+		toast.show({
+			message: 'This toast stays until you dismiss it manually',
+			type: 'info',
+			duration: 0 // 0 = no auto-dismiss
+		});
+	}
 </script>
 
 <div class="landing">
@@ -109,6 +117,7 @@
 
 		<div class="actions-secondary">
 			<button class="secondary-btn" onclick={showAllTypes}> Show All Types </button>
+			<button class="secondary-btn" onclick={showPersistent}> Persistent Toast </button>
 			<button class="secondary-btn" onclick={() => toast.dismissAll()}> Dismiss All </button>
 		</div>
 	</section>
