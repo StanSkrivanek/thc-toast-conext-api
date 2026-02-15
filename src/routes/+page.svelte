@@ -176,9 +176,9 @@
   import &#123; ToastProvider, ToastViewport &#125; from '$lib/components/toast';
 &lt;/script&gt;
 
-&lt;ToastProvider position="top-right" maxToasts=&#123;5&#125;&gt;
-  &lt;slot /&gt;
-  &lt;ToastViewport /&gt;
+&lt;ToastProvider maxToasts=&#123;5&#125;&gt;
+  &#123; @render children() &#125;
+  &lt;ToastViewport position=&#123currentPosition&#125 /&gt;
 &lt;/ToastProvider&gt;</code
 					></pre>
 			</div>
@@ -284,7 +284,7 @@
 
 <style>
 	.landing {
-		max-width: 800px;
+		max-width: 900px;
 		margin: 0 auto;
 		padding: 2rem 1rem;
 	}
@@ -297,7 +297,7 @@
 
 	.badge {
 		display: inline-block;
-		background: linear-gradient(135deg, orangered 0%, #ff6347 100%);
+		background: #ff6347;
 		color: white;
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -337,7 +337,7 @@
 		text-align: center;
 		margin-bottom: 1.5rem;
 		padding: 1.5rem;
-		background: linear-gradient(135deg, var(--color-muted) 0%, var(--color-background) 100%);
+		background: var(--color-muted);
 		border-radius: var(--radius-lg);
 		border: 1px solid var(--color-border);
 	}

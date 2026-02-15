@@ -29,7 +29,7 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<ToastProvider position={currentPosition} defaultDuration={5000} maxToasts={5}>
+<ToastProvider defaultDuration={5000} maxToasts={5}>
 	<div class="app-layout">
 		<div class="app-body">
 			<div class="app-container">
@@ -54,6 +54,7 @@
 	.app-body {
 		display: flex;
 		flex: 1;
+		margin-inline: auto;
 	}
 
 	.main-content {

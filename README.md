@@ -1,42 +1,188 @@
-# sv
+# Toast with Context API — Svelte 5 Demo
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A lightweight, accessible toast notification system built for Svelte 5 using the Context API pattern. This interactive demo showcases dynamic position switching and all toast variants.
 
-## Creating a project
+## Features
 
-If you're seeing this, you've probably already done this step. Congrats!
+- **Context API Pattern** — Access toast functions anywhere in your component tree without prop drilling
+- **Dynamic Positioning** — Switch between 6 positions at runtime (top-left, top-center, top-right, bottom-left, bottom-center, bottom-right)
+- **4 Toast Types** — Info, success, warning, and error variants
+- **Auto-dismiss** — Configurable duration with manual dismiss option
+- **Accessible** — ARIA live regions, proper roles, and keyboard support
+- **TypeScript** — Full type safety with exported interfaces
+- **Zero Dependencies** — Lightweight implementation using only Svelte primitives
 
-```sh
-# create a new project
-npx sv create my-app
+## Quick Start
+
+```bash
+# Install dependencies
+pnpm install
+
+# Start development server
+pnpm dev
 ```
 
-To recreate this project with the same configuration:
+## Project Structure
 
-```sh
-# recreate this project
-pnpm dlx sv create --template minimal --types ts --add prettier eslint sveltekit-adapter="adapter:auto" devtools-json mcp="ide:vscode+setup:local" --install pnpm sv-toast
+```
+src/lib/components/toast/
+├── index.ts                    # Public exports
+├── types.ts                    # TypeScript interfaces
+├── toast-context.svelte.ts     # Context and state management
+├── ToastProvider.svelte        # Provider component
+├── ToastViewport.svelte        # Renders toast collection
+└── ToastItem.svelte            # Individual toast component
 ```
 
-## Developing
+## Static vs Dynamic Position
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+This demo extends the base toast system to support **dynamic position switching**. Understanding the difference:
 
-```sh
-npm run dev
+### Static Position (Article Implementation)
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+In the companion article, position is set once on `ToastProvider` and stored in context:
+
+```svelte
+<!-- Position fixed for app lifetime -->
+<ToastProvider position="bottom-right">
+	{@render children()}
+	<ToastViewport />
+</ToastProvider>
 ```
 
-## Building
+The `ToastViewport` reads position from context via `getToastPosition()`. This is simpler and sufficient for most applications.
 
-To create a production version of your app:
+### Dynamic Position (This Demo)
 
-```sh
-npm run build
+For runtime position changes, we:
+
+1. **Added a `position` prop to `ToastViewport`** that overrides context
+2. **Created a separate context** for position control in the layout
+3. **Pass position directly to `ToastViewport`** for reactive updates
+
+```svelte
+<!-- +layout.svelte -->
+<script lang="ts">
+	let currentPosition = $state<ToastPosition>('top-right');
+
+	// Expose setter via context for child components
+	setContext('toast-position-control', {
+		get position() {
+			return currentPosition;
+		},
+		setPosition: (pos) => {
+			currentPosition = pos;
+		}
+	});
+</script>
+
+<ToastProvider defaultDuration={5000} maxToasts={5}>
+	{@render children()}
+
+	<!-- Position prop enables reactive updates -->
+	<ToastViewport position={currentPosition} />
+</ToastProvider>
 ```
 
-You can preview the production build with `npm run preview`.
+**Why this works:** `ToastProvider` uses `untrack()` which only captures initial values. The `ToastViewport` position prop is reactive via `$derived(positionProp ?? contextPosition)`.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+| Use Case                  | Where to set `position` |
+| ------------------------- | ----------------------- |
+| Static (never changes)    | `ToastProvider`         |
+| Dynamic (user can change) | `ToastViewport` prop    |
+
+## Usage
+
+### Basic Usage
+
+```svelte
+<script lang="ts">
+	import { getToastContext } from '$lib/components/toast';
+
+	const toast = getToastContext();
+</script>
+
+<button onclick={() => toast.success('Saved!')}> Save </button>
+```
+
+### All Toast Methods
+
+```typescript
+// Convenience methods
+toast.info('Information message');
+toast.success('Operation completed!');
+toast.warning('Check your input', 10000); // custom duration
+toast.error('Something went wrong');
+
+// Full options API
+const id = toast.show({
+	message: 'Custom toast',
+	type: 'info',
+	duration: 0 // 0 = no auto-dismiss
+});
+
+// Programmatic dismiss
+toast.dismiss(id);
+toast.dismissAll();
+```
+
+### Provider Configuration
+
+```svelte
+<ToastProvider
+  defaultDuration={5000}  <!-- Auto-dismiss time in ms -->
+  maxToasts={5}           <!-- Maximum visible toasts -->
+  position="bottom-right" <!-- Initial position (static mode) -->
+>
+```
+
+## API Reference
+
+### ToastContext
+
+| Method                              | Description                      |
+| ----------------------------------- | -------------------------------- |
+| `toast.info(message, duration?)`    | Show info toast                  |
+| `toast.success(message, duration?)` | Show success toast               |
+| `toast.warning(message, duration?)` | Show warning toast               |
+| `toast.error(message, duration?)`   | Show error toast                 |
+| `toast.show(options)`               | Show toast with full options     |
+| `toast.dismiss(id)`                 | Dismiss specific toast           |
+| `toast.dismissAll()`                | Dismiss all toasts               |
+| `toast.toasts`                      | Read-only array of active toasts |
+
+### ToastPosition
+
+```typescript
+type ToastPosition =
+	| 'top-right'
+	| 'top-left'
+	| 'top-center'
+	| 'bottom-right'
+	| 'bottom-left'
+	| 'bottom-center';
+```
+
+## Architecture Highlights
+
+- **Class-based state manager** — Encapsulates reactive state and timer registry
+- **Symbol context keys** — Prevents accidental key collisions
+- **Effect cleanup** — Timers cleared on provider unmount
+- **Readonly exports** — `toasts` array is immutable to consumers
+
+## Acknowledgments
+
+- Built as a companion demo for **The Hackpile Chronicles** article on Svelte 5's Context API and Compound Components pattern
+- Thanks to the Svelte team for their excellent tools and documentation
+
+## Contributing
+
+This is a demo project, but feel free to fork and customize for your needs!
+
+## License
+
+MIT
+
+---
+
+**Built with** ❤️ **using Svelte 5 and SvelteKit**
