@@ -1,17 +1,22 @@
 <!-- src/lib/components/toast/ToastViewport.svelte -->
 <script lang="ts">
-	import { getToastContext, getToastPosition } from './toast-context.svelte.js'
-	import ToastItem from './ToastItem.svelte'
+	import { getToastContext, getToastPosition, type ToastPosition } from './toast-context.svelte.js';
+	import ToastItem from './ToastItem.svelte';
 
 	interface Props {
+		/** Position override - if provided, takes precedence over context */
+		position?: ToastPosition;
 		/** Additional CSS class */
-		class?: string
+		class?: string;
 	}
 
-	let { class: className = '' }: Props = $props()
+	let { position: positionProp, class: className = '' }: Props = $props();
 
-	const toastCtx = getToastContext()
-	const position = getToastPosition()
+	const toastCtx = getToastContext();
+	const contextPosition = getToastPosition();
+
+	// Use prop if provided, otherwise fall back to context
+	const position = $derived(positionProp ?? contextPosition);
 </script>
 
 <div
