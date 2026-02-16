@@ -43,7 +43,7 @@
 <style>
 	.toast {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		gap: 0.75rem;
 		padding: 1rem 1.25rem;
 		border-radius: var(--radius-lg, 0.75rem);
@@ -68,19 +68,19 @@
 
 	/* Type-specific styling */
 	.toast-info {
-		border-left: 3px solid var(--color-info, #3b82f6);
+		background: #d4e5ff;
 	}
 
 	.toast-success {
-		border-left: 3px solid var(--color-success, #22c55e);
+		background: #d2ffe2;
 	}
 
 	.toast-warning {
-		border-left: 3px solid var(--color-warning, #f59e0b);
+		background: #ffeccd;
 	}
 
 	.toast-error {
-		border-left: 3px solid var(--color-error, #ef4444);
+		background: #ffd9d9;
 	}
 
 	.toast-icon {
